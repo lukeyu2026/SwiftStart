@@ -1,23 +1,40 @@
 # SwiftStart
 
-SwiftStart is a small, fast, native Windows desktop launcher for Minecraft: Java Edition. It is a C# / .NET Framework 4.8 WinForms application with no Electron or embedded-browser wrapper.
+> **Project status — 19 December 2026 · v1.1.0 development build**
+>
+> - ✅ **Offline login and launch work** on Windows x64. A real Fabric 26.4 development instance was launched to its title-screen readiness (`Sound engine started`).
+> - ⚠️ **Microsoft sign-in is implemented but NOT yet usable for Minecraft API calls.** The official AppID Review was submitted on 19 December 2026 and is awaiting Mojang's weekly review. Until approved, the Minecraft login endpoint returns **HTTP 403 `Invalid app registration`**. This project does not bypass authentication or ownership checks.
+> - 🧪 **Work in progress.** This repository is the public project-information page for the API access review. No binary release is published here yet.
+> - Not an official Minecraft product. Not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft.
 
-## What it does
+SwiftStart (迅启启动器) is a small, fast, native Windows desktop launcher for Minecraft: Java Edition. It is written in C# / .NET Framework 4.8 with a WinForms interface and has no Electron or embedded-browser wrapper.
 
-- **Offline sign-in** for local play. The player name is validated and its UUID is generated with the standard Java OfflinePlayer name-based UUID algorithm.
-- **Microsoft sign-in** with the user's own Microsoft account using the OAuth 2.0 device-code flow. It obtains Xbox Live and XSTS tokens, requests a Minecraft access token, checks Java Edition ownership through Minecraft Services, and loads the account profile.
-- **Fast native launch**: lazy version JSON parsing, OS/architecture rule evaluation, correct Windows argument quoting, automatic Java detection, native library extraction to a private directory, G1 GC and automatic memory sizing.
-- Version-isolation detection: the launch uses the version directory as gameDir when it is a self-contained instance.
-- Microsoft tokens are stored locally with Windows DPAPI. Passwords are entered only on Microsoft's page and are never seen or logged by SwiftStart.
+## Current capabilities (v1.1.0)
 
-## Authentication and safety
+- **Fast native launch** — lazy version JSON parsing, rule evaluation, correct Windows argument quoting, automatic Java detection, native library extraction to a private directory, G1 GC and optional memory limits.
+- **Offline sign-in** — standard Java OfflinePlayer name-based UUID, local play without any account server.
+- **Microsoft sign-in chain** — OAuth 2.0 device-code flow, Xbox Live, XSTS, Minecraft Services login, entitlement check and profile lookup. Tokens are stored locally with Windows DPAPI. **Blocked at the Minecraft Services API step pending the approval described above.**
+- **Version installation** — browse Mojang's official version manifest and install a vanilla version: version JSON, client jar, allowed libraries, asset index, logging config and asset objects. Files are cached by SHA-1 and leftover partial downloads can be resumed safely.
+- **Fabric Loader installation** — installs the latest stable Fabric Loader for an installed vanilla version from Fabric's official Meta service, downloads its libraries and creates an isolated loader instance with its own `mods` folder.
+- **Mod download from Modrinth** — search by the selected instance's Minecraft version and mod loader, pick a compatible release and download its primary file plus required dependencies into that instance's `mods` folder. SHA-1 is verified.
+- **Game-directory integrity check** — quick existence check for libraries, client jar, asset index, logging config and every asset object; an optional deeper SHA-1 verification and one-click repair of missing/corrupt files are available from the Download & Repair window. A quick check also runs before every GUI launch.
 
-Authentication is always performed by Microsoft's official endpoints. Game ownership is verified before launching. SwiftStart does not bypass authentication, ownership, licensing, or other safety checks. It contains no telemetry.
+## Download sources and safety
 
-## Status and requirements
+- Mojang metadata: `piston-meta.mojang.com`, `piston-data.mojang.com`, `libraries.minecraft.net`, `resources.download.minecraft.net`
+- Fabric Loader metadata: `meta.fabricmc.net`
+- Mods: Modrinth v2 API (`api.modrinth.com`, files from `cdn.modrinth.com`)
+- Downloads are written atomically, verified with SHA-1, and cancelled/retried safely. Existing save files are not modified by the installer, integrity check or mod downloader.
+- The launcher requires Microsoft authentication and checks Java Edition ownership before launching. It does not disable or bypass authentication, ownership, licensing or other safety checks, and contains no telemetry.
 
-- Windows x64 and .NET Framework 4.8
-- Minecraft: Java Edition installed locally, with a compatible Java runtime
-- Microsoft sign-in requires the application's Client ID to be approved for Minecraft Services API access. This project is requesting that approval. Offline mode does not need it.
+## Verification notes
 
-SwiftStart is an independent personal project. It is not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.
+- The local v1.1.0 test suite passes 15 checks: offline UUID vectors, JSON/Unicode, argument quoting, rule evaluation, Microsoft response parsing, real version scanning, Java detection, launch plans and integrity detection, plus synthetic missing-file/SHA-1-corruption tests.
+- A fresh vanilla Minecraft 1.21.1 installation was downloaded from Mojang (3,946 files: 54 libraries, 3,890 asset file tasks covering 3,913 unique objects); quick integrity verification passed. Fabric Loader 0.20.1 for 1.21.1 was installed, and Fabric API and Sodium were downloaded from Modrinth into that instance's isolated `mods` folder.
+- Fast integrity checks on two pre-existing instances checked 5,479 and 4,006 files respectively with no problems found. The optional deep SHA-1 scan over the development machine's cloud-backed 1.5 GB asset folder was extremely slow and was not completed; use it as a periodic deep check, while the default launch preflight is the quick existence check.
+- Microsoft/Xbox sign-in steps succeeded with a real account up to the Minecraft Services endpoint, which returned the expected `Invalid app registration` 403 while the API access review is pending. No claim of a completed Microsoft-authenticated Minecraft launch is made.
+- Windows x64 is the only tested platform. Forge, NeoForge and Quilt automatic loader installation are not implemented yet; Fabric Loader is the supported loader installer. Existing loader instances can still be inspected and used for mod downloads when their loader is recognized.
+
+## Contact / project information
+
+This repository is the project's public information page referenced in its Minecraft API access review. The application Client ID and tenant are recorded in the private review submission and are not needed to read this page.
