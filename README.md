@@ -1,6 +1,8 @@
 # SwiftStart
 
-> **Project status — 19 December 2026 · v1.1.0 development build**
+> **A small personal project — not a commercial launcher.** SwiftStart is just a small personal hobby project made for my own use and to complete the Minecraft Services API (AppID) access review. It is not a commercial product, has no public release, and is not intended to replace any official or existing launcher.
+
+> **Project status — 20 December 2026 · v1.1.0 development build**
 >
 > - ✅ **Offline login and launch work** on Windows x64. A real Fabric 26.4 development instance was launched to its title-screen readiness (`Sound engine started`).
 > - ⚠️ **Microsoft sign-in is implemented but NOT yet usable for Minecraft API calls.** The official AppID Review was submitted on 19 December 2026 and is awaiting Mojang's weekly review. Until approved, the Minecraft login endpoint returns **HTTP 403 `Invalid app registration`**. This project does not bypass authentication or ownership checks.
@@ -34,6 +36,10 @@ SwiftStart (迅启启动器) is a small, fast, native Windows desktop launcher f
 - Fast integrity checks on two pre-existing instances checked 5,479 and 4,006 files respectively with no problems found. The optional deep SHA-1 scan over the development machine's cloud-backed 1.5 GB asset folder was extremely slow and was not completed; use it as a periodic deep check, while the default launch preflight is the quick existence check.
 - Microsoft/Xbox sign-in steps succeeded with a real account up to the Minecraft Services endpoint, which returned the expected `Invalid app registration` 403 while the API access review is pending. No claim of a completed Microsoft-authenticated Minecraft launch is made.
 - Windows x64 is the only tested platform. Forge, NeoForge and Quilt automatic loader installation are not implemented yet; Fabric Loader is the supported loader installer. Existing loader instances can still be inspected and used for mod downloads when their loader is recognized.
+
+## Personal project note
+
+SwiftStart is an individual, non-commercial project built for personal use. Its current purpose is to complete Mojang's Minecraft Services API review and verify legitimate Microsoft account sign-in. There is no company, commercial service, paid plan, or public binary release associated with this repository.
 
 ## Contact / project information
 
